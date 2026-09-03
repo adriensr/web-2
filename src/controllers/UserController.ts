@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import { AppDataSource } from "../data-source";
 import { User } from "../entities/User";
 import { PaginationService } from "../services/PaginationService";
+import { userSchema } from "../validators/schemas";
+import { validate } from "../validators/validate";
 
 const repository = AppDataSource.getRepository(User);
 
@@ -34,13 +36,13 @@ export class UserController {
 
   // POST /users
   static async store(req: Request, res: Response) {
-    const { name, email, situationId } = req.body;
+    const result = await validate(userSchema, req.body);
 
-    if (!name || !email) {
-      return res.status(400).json({ message: "Os campos name e email são obrigatórios." });
+    if (!result.valid) {
+      return res.status(400).json({ message: "Dados inválidos.", errors: result.errors });
     }
 
-    const user = repository.create({ name, email, situationId });
+    const user = repository.create(result.data);
     await repository.save(user);
 
     return res.status(201).json(user);
@@ -49,16 +51,25 @@ export class UserController {
   // PUT /users/:id
   static async update(req: Request, res: Response) {
     const { id } = req.params;
-    const { name, email, situationId } = req.body;
 
     const user = await repository.findOneBy({ id: Number(id) });
     if (!user) {
       return res.status(404).json({ message: "Usuário não encontrado." });
     }
 
-    user.name = name ?? user.name;
-    user.email = email ?? user.email;
-    user.situationId = situationId ?? user.situationId;
+    const result = await validate(userSchema, {
+      name: req.body.name ?? user.name,
+      email: req.body.email ?? user.email,
+      situationId: req.body.situationId ?? user.situationId,
+    });
+
+    if (!result.valid) {
+      return res.status(400).json({ message: "Dados inválidos.", errors: result.errors });
+    }
+
+    user.name = result.data.name;
+    user.email = result.data.email;
+    user.situationId = result.data.situationId;
     await repository.save(user);
 
     return res.json(user);
