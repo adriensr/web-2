@@ -8,11 +8,16 @@ const repository = AppDataSource.getRepository(ProductSituation);
 export class ProductSituationController {
   static async index(req: Request, res: Response) {
     const { page, perPage } = req.query;
-    const result = await PaginationService.paginate(repository, {
+    const outcome = await PaginationService.paginate(repository, {
       page: page as string,
       perPage: perPage as string,
     });
-    return res.json(result);
+
+    if (!outcome.valid) {
+      return res.status(400).json({ message: outcome.error });
+    }
+
+    return res.json(outcome.result);
   }
 
   static async show(req: Request, res: Response) {
