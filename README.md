@@ -97,3 +97,8 @@ Cada recurso expõe:
 ## Autor
 
 Adrien — [github.com/adriensr](https://github.com/adriensr)
+
+   ## Testes no Postman
+
+   A coleção com todos os testes da API está em `postman/web-2.postman_collection.json`.
+   Para usar: Postman → **Import** → selecionar o arquivo → rodar a API (`npm start`) e executar a coleção (Run collection).
