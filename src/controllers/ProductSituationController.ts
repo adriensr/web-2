@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { Not } from "typeorm";
 import { AppDataSource } from "../data-source";
 import { ProductSituation } from "../entities/ProductSituation";
 import { PaginationService } from "../services/PaginationService";
@@ -40,6 +41,11 @@ export class ProductSituationController {
       return res.status(400).json({ message: "Dados inválidos.", errors: result.errors });
     }
 
+    const duplicate = await repository.findOneBy({ name: result.data.name });
+    if (duplicate) {
+      return res.status(409).json({ message: "Já existe uma situação de produto com esse nome." });
+    }
+
     const situation = repository.create(result.data);
     await repository.save(situation);
 
@@ -57,6 +63,13 @@ export class ProductSituationController {
 
     if (!result.valid) {
       return res.status(400).json({ message: "Dados inválidos.", errors: result.errors });
+    }
+
+    const duplicate = await repository.findOne({
+      where: { name: result.data.name, id: Not(situation.id) },
+    });
+    if (duplicate) {
+      return res.status(409).json({ message: "Já existe uma situação de produto com esse nome." });
     }
 
     situation.name = result.data.name;

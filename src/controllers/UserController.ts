@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { Not } from "typeorm";
 import { AppDataSource } from "../data-source";
 import { User } from "../entities/User";
 import { PaginationService } from "../services/PaginationService";
@@ -47,6 +48,11 @@ export class UserController {
       return res.status(400).json({ message: "Dados inválidos.", errors: result.errors });
     }
 
+    const duplicate = await repository.findOneBy({ email: result.data.email });
+    if (duplicate) {
+      return res.status(409).json({ message: "Já existe um usuário com esse e-mail." });
+    }
+
     const user = repository.create(result.data);
     await repository.save(user);
 
@@ -70,6 +76,13 @@ export class UserController {
 
     if (!result.valid) {
       return res.status(400).json({ message: "Dados inválidos.", errors: result.errors });
+    }
+
+    const duplicate = await repository.findOne({
+      where: { email: result.data.email, id: Not(user.id) },
+    });
+    if (duplicate) {
+      return res.status(409).json({ message: "Já existe um usuário com esse e-mail." });
     }
 
     user.name = result.data.name;
