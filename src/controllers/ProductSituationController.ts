@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import { AppDataSource } from "../data-source";
 import { ProductSituation } from "../entities/ProductSituation";
 import { PaginationService } from "../services/PaginationService";
+import { productSituationSchema } from "../validators/schemas";
+import { validate } from "../validators/validate";
 
 const repository = AppDataSource.getRepository(ProductSituation);
 
@@ -32,13 +34,13 @@ export class ProductSituationController {
   }
 
   static async store(req: Request, res: Response) {
-    const { name } = req.body;
+    const result = await validate(productSituationSchema, req.body);
 
-    if (!name) {
-      return res.status(400).json({ message: "O campo name é obrigatório." });
+    if (!result.valid) {
+      return res.status(400).json({ message: "Dados inválidos.", errors: result.errors });
     }
 
-    const situation = repository.create({ name });
+    const situation = repository.create(result.data);
     await repository.save(situation);
 
     return res.status(201).json(situation);
@@ -46,14 +48,18 @@ export class ProductSituationController {
 
   static async update(req: Request, res: Response) {
     const { id } = req.params;
-    const { name } = req.body;
-
     const situation = await repository.findOneBy({ id: Number(id) });
     if (!situation) {
       return res.status(404).json({ message: "Situação de produto não encontrada." });
     }
 
-    situation.name = name ?? situation.name;
+    const result = await validate(productSituationSchema, { name: req.body.name ?? situation.name });
+
+    if (!result.valid) {
+      return res.status(400).json({ message: "Dados inválidos.", errors: result.errors });
+    }
+
+    situation.name = result.data.name;
     await repository.save(situation);
 
     return res.json(situation);
