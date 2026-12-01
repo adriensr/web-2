@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { Not } from "typeorm";
+import { FindOptionsSelect, Not } from "typeorm";
 import { AppDataSource } from "../data-source";
 import { User } from "../entities/User";
 import { PaginationService } from "../services/PaginationService";
@@ -10,6 +10,17 @@ import { validate } from "../validators/validate";
 
 const repository = AppDataSource.getRepository(User);
 
+// Aula 23 - recupera dados de duas tabelas (users + situations), só com os campos necessários
+const userSelect: FindOptionsSelect<User> = {
+  id: true,
+  name: true,
+  email: true,
+  situationId: true,
+  createdAt: true,
+  updatedAt: true,
+  situation: { id: true, nameSituation: true },
+};
+
 export class UserController {
   // GET /users?page=1&perPage=10
   static async index(req: Request, res: Response) {
@@ -17,7 +28,7 @@ export class UserController {
     const outcome = await PaginationService.paginate(
       repository,
       { page: page as string, perPage: perPage as string },
-      { relations: ["situation"] }
+      { select: userSelect, relations: { situation: true }, order: { id: "ASC" } }
     );
 
     if (!outcome.valid) {
@@ -32,7 +43,8 @@ export class UserController {
     const { id } = req.params;
     const user = await repository.findOne({
       where: { id: Number(id) },
-      relations: ["situation"],
+      select: userSelect,
+      relations: { situation: true },
     });
 
     if (!user) {

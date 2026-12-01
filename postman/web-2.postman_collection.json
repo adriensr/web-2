@@ -12,6 +12,30 @@
     {
       "key": "token",
       "value": ""
+    },
+    {
+      "key": "uniq",
+      "value": ""
+    },
+    {
+      "key": "sit_id",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "cat_id",
+      "value": ""
+    },
+    {
+      "key": "psit_id",
+      "value": ""
+    },
+    {
+      "key": "prod_id",
+      "value": ""
     }
   ],
   "item": [
@@ -182,6 +206,341 @@
               "type": "noauth"
             }
           }
+        },
+        {
+          "name": "Validar token (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/validate-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "validate-token"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Novo usuário - rota pública (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/new-user",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "new-user"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Visitante Postman\",\n  \"email\": \"visitante{{uniq}}@example.com\",\n  \"password\": \"visit123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Novo usuário com e-mail duplicado (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/new-user",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "new-user"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maria Duplicada\",\n  \"email\": \"maria.silva@example.com\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Recuperar senha - usuário inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/recover-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "recover-password"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"naoexiste@example.com\",\n  \"urlRecoverPassword\": \"http://localhost:3000/nova-senha\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Recuperar senha - dados inválidos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/recover-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "recover-password"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"invalido\",\n  \"urlRecoverPassword\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Recuperar senha (envia e-mail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/recover-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "recover-password"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"maria.silva@example.com\",\n  \"urlRecoverPassword\": \"http://localhost:3000/nova-senha\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Validar chave inválida (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/validate-recover-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "validate-recover-password"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"maria.silva@example.com\",\n  \"key\": \"chave-invalida\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Atualizar senha com chave inválida (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/update-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "update-password"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"maria.silva@example.com\",\n  \"key\": \"chave-invalida\",\n  \"password\": \"novaSenha1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -274,13 +633,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/situations/1",
+              "raw": "{{baseUrl}}/situations/{{sit_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "situations",
-                "1"
+                "{{sit_id}}"
               ]
             }
           }
@@ -293,7 +652,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });"
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('sit_id', pm.response.json().id);"
                 ]
               }
             }
@@ -317,7 +677,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nameSituation\": \"Teste Postman\"\n}",
+              "raw": "{\n  \"nameSituation\": \"Situacao Teste {{uniq}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -348,18 +708,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/situations/1",
+              "raw": "{{baseUrl}}/situations/{{sit_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "situations",
-                "1"
+                "{{sit_id}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nameSituation\": \"Atualizado\"\n}",
+              "raw": "{\n  \"nameSituation\": \"Situacao Atualizada {{uniq}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -369,7 +729,7 @@
           }
         },
         {
-          "name": "Remover Situations",
+          "name": "Remover Situations (id inexistente - 404)",
           "event": [
             {
               "listen": "test",
@@ -477,6 +837,34 @@
               }
             }
           }
+        },
+        {
+          "name": "Remover Situations criado no teste (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/situations/{{sit_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "situations",
+                "{{sit_id}}"
+              ]
+            }
+          }
         }
       ]
     },
@@ -537,13 +925,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/users/1",
+              "raw": "{{baseUrl}}/users/{{user_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "users",
-                "1"
+                "{{user_id}}"
               ]
             }
           }
@@ -556,7 +944,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });"
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('user_id', pm.response.json().id);"
                 ]
               }
             }
@@ -580,7 +969,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Usuario Teste\",\n  \"email\": \"teste@example.com\",\n  \"situationId\": 1,\n  \"password\": \"123456\"\n}",
+              "raw": "{\n  \"name\": \"Usuario Teste\",\n  \"email\": \"teste{{uniq}}@example.com\",\n  \"situationId\": 1,\n  \"password\": \"123456\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -611,18 +1000,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/users/1",
+              "raw": "{{baseUrl}}/users/{{user_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "users",
-                "1"
+                "{{user_id}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Usuario Atualizado\",\n  \"email\": \"atualizado@example.com\",\n  \"situationId\": 1\n}",
+              "raw": "{\n  \"name\": \"Usuario Atualizado\",\n  \"email\": \"atualizado{{uniq}}@example.com\",\n  \"situationId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -632,7 +1021,7 @@
           }
         },
         {
-          "name": "Remover Users",
+          "name": "Remover Users (id inexistente - 404)",
           "event": [
             {
               "listen": "test",
@@ -781,6 +1170,34 @@
               }
             }
           }
+        },
+        {
+          "name": "Remover Users criado no teste (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{user_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            }
+          }
         }
       ]
     },
@@ -841,13 +1258,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/product-categories/1",
+              "raw": "{{baseUrl}}/product-categories/{{cat_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "product-categories",
-                "1"
+                "{{cat_id}}"
               ]
             }
           }
@@ -860,7 +1277,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });"
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('cat_id', pm.response.json().id);"
                 ]
               }
             }
@@ -884,7 +1302,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Categoria Teste\"\n}",
+              "raw": "{\n  \"name\": \"Categoria Teste {{uniq}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -915,18 +1333,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/product-categories/1",
+              "raw": "{{baseUrl}}/product-categories/{{cat_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "product-categories",
-                "1"
+                "{{cat_id}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Categoria Atualizada\"\n}",
+              "raw": "{\n  \"name\": \"Categoria Atualizada {{uniq}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -936,7 +1354,7 @@
           }
         },
         {
-          "name": "Remover Product Categories",
+          "name": "Remover Product Categories (id inexistente - 404)",
           "event": [
             {
               "listen": "test",
@@ -1003,6 +1421,34 @@
               }
             }
           }
+        },
+        {
+          "name": "Remover Product Categories criado no teste (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/product-categories/{{cat_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "product-categories",
+                "{{cat_id}}"
+              ]
+            }
+          }
         }
       ]
     },
@@ -1063,13 +1509,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/product-situations/1",
+              "raw": "{{baseUrl}}/product-situations/{{psit_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "product-situations",
-                "1"
+                "{{psit_id}}"
               ]
             }
           }
@@ -1082,7 +1528,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });"
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('psit_id', pm.response.json().id);"
                 ]
               }
             }
@@ -1106,7 +1553,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Situacao Teste\"\n}",
+              "raw": "{\n  \"name\": \"Situacao Produto {{uniq}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1137,18 +1584,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/product-situations/1",
+              "raw": "{{baseUrl}}/product-situations/{{psit_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "product-situations",
-                "1"
+                "{{psit_id}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Situacao Atualizada\"\n}",
+              "raw": "{\n  \"name\": \"Situacao Produto Atualizada {{uniq}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1158,7 +1605,7 @@
           }
         },
         {
-          "name": "Remover Product Situations",
+          "name": "Remover Product Situations (id inexistente - 404)",
           "event": [
             {
               "listen": "test",
@@ -1225,6 +1672,34 @@
               }
             }
           }
+        },
+        {
+          "name": "Remover Product Situations criado no teste (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/product-situations/{{psit_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "product-situations",
+                "{{psit_id}}"
+              ]
+            }
+          }
         }
       ]
     },
@@ -1285,13 +1760,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/products/1",
+              "raw": "{{baseUrl}}/products/{{prod_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "products",
-                "1"
+                "{{prod_id}}"
               ]
             }
           }
@@ -1304,7 +1779,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });"
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('prod_id', pm.response.json().id);"
                 ]
               }
             }
@@ -1328,7 +1804,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Produto Teste\",\n  \"productCategoryId\": 1,\n  \"productSituationId\": 1\n}",
+              "raw": "{\n  \"name\": \"Produto Teste {{uniq}}\",\n  \"description\": \"Produto criado pelo Postman\",\n  \"price\": 199.9,\n  \"productCategoryId\": 1,\n  \"productSituationId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1359,18 +1835,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/products/1",
+              "raw": "{{baseUrl}}/products/{{prod_id}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "products",
-                "1"
+                "{{prod_id}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Produto Atualizado\",\n  \"productCategoryId\": 1,\n  \"productSituationId\": 1\n}",
+              "raw": "{\n  \"name\": \"Produto Atualizado {{uniq}}\",\n  \"price\": 249.9\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1380,7 +1856,7 @@
           }
         },
         {
-          "name": "Remover Products",
+          "name": "Remover Products (id inexistente - 404)",
           "event": [
             {
               "listen": "test",
@@ -1403,6 +1879,75 @@
               "path": [
                 "products",
                 "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar Product com preço negativo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Produto Invalido\",\n  \"price\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remover Products criado no teste (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{prod_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{prod_id}}"
               ]
             }
           }
@@ -1527,5 +2072,16 @@
         "type": "string"
       }
     ]
-  }
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.collectionVariables.set('uniq', Date.now());"
+        ]
+      }
+    }
+  ]
 }

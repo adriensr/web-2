@@ -109,6 +109,29 @@ As migrations `AddPasswordToUsers` e `AddRecoverPasswordToUsers` adicionam as co
 - Variáveis no `.env`: `JWT_SECRET` (chave usada para assinar o token) e `JWT_EXPIRES_IN` (validade, ex.: `7d`).
 - Os usuários criados pela seed têm a senha `123456` (ex.: `maria.silva@example.com`).
 
+## Recuperar senha, validar token e novo usuário (Aulas 19 a 22)
+
+Rotas públicas:
+
+- `POST /new-user`: cadastra um novo usuário (senha obrigatória; retorna 409 se o e-mail já existir).
+- `POST /recover-password`: recebe `email` e `urlRecoverPassword`, gera uma chave de recuperação de 64 caracteres e envia um e-mail com o link `urlRecoverPassword?email=...&key=...`.
+- `POST /validate-recover-password`: recebe `email` e `key` e confirma se a chave é válida.
+- `POST /update-password`: recebe `email`, `key` e `password` e atualiza a senha. A chave só pode ser usada uma vez.
+
+Rota restrita (precisa do token):
+
+- `GET /validate-token`: confirma que o token é válido e devolve os dados do usuário.
+
+O envio do e-mail usa `nodemailer` e é configurado pelas variáveis `MAIL_*` do `.env`. Sem `MAIL_HOST`, o e-mail não é enviado e o link aparece no console da API, o que serve para testar em ambiente local.
+
+## Dados de duas tabelas (Aula 23)
+
+As listagens e a busca por id de `users` (com `situations`) e de `products` (com `product_categories` e `product_situations`) recuperam os dados relacionados em uma única consulta, trazendo só os campos necessários.
+
+## Campos novos em products
+
+`slug` (gerado automaticamente a partir do nome), `description` e `price`, criados pelas migrations `AddSlugToProducts` e `AddDescriptionAndPriceToProducts`.
+
 ## Testes no Postman
 
 A coleção com todos os testes da API está em `postman/web-2.postman_collection.json`.
