@@ -12,6 +12,38 @@
   ],
   "item": [
     {
+      "name": "Test Connection",
+      "item": [
+        {
+          "name": "Rota de teste (API + banco)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/test-connection",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "test-connection"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Situations",
       "item": [
         {

@@ -4,8 +4,12 @@ import { UserController } from "../controllers/UserController";
 import { ProductCategoryController } from "../controllers/ProductCategoryController";
 import { ProductSituationController } from "../controllers/ProductSituationController";
 import { ProductController } from "../controllers/ProductController";
+import { TestConnectionController } from "../controllers/TestConnectionController";
 
 const router = Router();
+
+// Rota de teste (Aula 13)
+router.get("/test-connection", TestConnectionController.index);
 
 // Situations
 router.get("/situations", SituationController.index);

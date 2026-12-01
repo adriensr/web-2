@@ -20,6 +20,13 @@ export class User {
   @Column({ type: "varchar", length: 255, unique: true })
   email!: string;
 
+  // select: false -> a senha e a chave de recuperação nunca saem nas consultas por padrão
+  @Column({ type: "varchar", length: 255, nullable: true, select: false })
+  password!: string | null;
+
+  @Column({ type: "varchar", length: 255, nullable: true, select: false })
+  recoverPassword!: string | null;
+
   @Column({ type: "int", nullable: true })
   situationId!: number;
 

@@ -1,6 +1,6 @@
 # PROJETO P1 — API NodeJS/Express com TypeORM
 
-API REST desenvolvida em **TypeScript**, **Express** e **TypeORM** (MySQL), seguindo o diagrama de banco de dados do projeto:
+API REST em **TypeScript**, **Express** e **TypeORM** (MySQL), seguindo o diagrama de banco de dados do projeto:
 
 - `situations` → `users`
 - `product_categories` → `products`
@@ -13,13 +13,13 @@ API REST desenvolvida em **TypeScript**, **Express** e **TypeORM** (MySQL), segu
 
 ## Como rodar o projeto
 
-1. Clonar o repositório e instalar as dependências:
+1. Instalar as dependências:
 
 ```
 npm install
 ```
 
-2. Duplicar o arquivo `.env.example` e renomear para `.env`, ajustando as credenciais do banco de dados.
+2. Duplicar o arquivo `.env.example`, renomear para `.env` e ajustar as credenciais do banco de dados e as demais variáveis.
 
 3. Criar o banco de dados no MySQL:
 
@@ -51,11 +51,7 @@ npm run seed
 npm start
 ```
 
-Ou, em modo desenvolvimento (recompila e reinicia automaticamente):
-
-```
-npm run start:watch
-```
+Ou, em modo desenvolvimento (recompila e reinicia automaticamente): `npm run start:watch`.
 
 A API sobe por padrão em `http://localhost:3333`.
 
@@ -63,42 +59,53 @@ A API sobe por padrão em `http://localhost:3333`.
 
 ```
 src/
-├── entities/         # Models/Entities do TypeORM (situations, users, product_categories, product_situations, products)
-├── migration/         # Migrations que criam as tabelas no banco
-├── controllers/       # Controllers com o CRUD de cada entidade
-├── services/          # Services (PaginationService)
-├── routes/            # Rotas da API
-├── seeds/             # Seeds para popular o banco com dados de teste
-├── data-source.ts      # Configuração da conexão com o banco (TypeORM)
-├── app.ts              # Configuração do Express (middlewares e rotas)
-└── index.ts            # Ponto de entrada da aplicação
+├── entities/         # Entities do TypeORM
+├── migration/        # Migrations que criam e alteram as tabelas
+├── controllers/      # Controllers (CRUD e demais rotas)
+├── middlewares/      # Middlewares (autenticação)
+├── services/         # Services (PaginationService, AuthService, MailService)
+├── validators/       # Schemas de validação (yup)
+├── routes/           # Rotas da API
+├── seeds/            # Seeds para popular o banco
+├── data-source.ts    # Conexão com o banco (TypeORM)
+├── app.ts            # Configuração do Express
+└── index.ts          # Ponto de entrada
 ```
 
-## Endpoints
+## Endpoints do CRUD
 
-Todos os recursos seguem o mesmo padrão de CRUD e aceitam paginação via query string (`?page=1&perPage=10`).
+Todos os recursos seguem o mesmo padrão e aceitam paginação via query string (`?page=1&perPage=10`).
 
-| Recurso            | Rota                     |
-|---------------------|--------------------------|
-| Situations          | `/situations`            |
-| Users               | `/users`                 |
-| Product Categories  | `/product-categories`    |
-| Product Situations  | `/product-situations`    |
-| Products            | `/products`              |
+| Recurso            | Rota                  |
+|--------------------|-----------------------|
+| Situations         | `/situations`         |
+| Users              | `/users`              |
+| Product Categories | `/product-categories` |
+| Product Situations | `/product-situations` |
+| Products           | `/products`           |
 
 Cada recurso expõe:
 
 - `GET /recurso` — lista paginada
 - `GET /recurso/:id` — busca por id
-- `POST /recurso` — criação
+- `POST /recurso` — criação (validada com yup, retorna 409 se o registro já existir)
 - `PUT /recurso/:id` — atualização
 - `DELETE /recurso/:id` — remoção
+
+## Rota de teste e CORS (Aula 13)
+
+- `GET /test-connection`: confirma que a API está no ar e conectada ao banco de dados.
+- O CORS está habilitado (`cors`), então a API aceita requisições externas. A origem pode ser restringida pela variável `CORS_ORIGIN` no `.env`.
+
+## Alteração de tabela com migration (Aula 15)
+
+As migrations `AddPasswordToUsers` e `AddRecoverPasswordToUsers` adicionam as colunas `password` e `recoverPassword` na tabela `users`. As duas colunas ficam ocultas nas consultas (`select: false`).
+
+## Testes no Postman
+
+A coleção com todos os testes da API está em `postman/web-2.postman_collection.json`.
+Para usar: Postman → **Import** → selecionar o arquivo → rodar a API (`npm start`) e executar a coleção (Run collection).
 
 ## Autor
 
 Adrien — [github.com/adriensr](https://github.com/adriensr)
-
-   ## Testes no Postman
-
-   A coleção com todos os testes da API está em `postman/web-2.postman_collection.json`.
-   Para usar: Postman → **Import** → selecionar o arquivo → rodar a API (`npm start`) e executar a coleção (Run collection).
