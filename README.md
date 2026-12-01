@@ -101,6 +101,14 @@ Cada recurso expõe:
 
 As migrations `AddPasswordToUsers` e `AddRecoverPasswordToUsers` adicionam as colunas `password` e `recoverPassword` na tabela `users`. As duas colunas ficam ocultas nas consultas (`select: false`).
 
+## Criptografia de senha e autenticação (Aulas 16 a 18)
+
+- As senhas são criptografadas com `bcryptjs` antes de serem salvas e nunca aparecem nas respostas da API.
+- `POST /login` (rota pública): recebe `email` e `password` e devolve os dados do usuário e um **token JWT**.
+- Todas as demais rotas são **restritas** e exigem o header `Authorization: Bearer <token>`.
+- Variáveis no `.env`: `JWT_SECRET` (chave usada para assinar o token) e `JWT_EXPIRES_IN` (validade, ex.: `7d`).
+- Os usuários criados pela seed têm a senha `123456` (ex.: `maria.silva@example.com`).
+
 ## Testes no Postman
 
 A coleção com todos os testes da API está em `postman/web-2.postman_collection.json`.

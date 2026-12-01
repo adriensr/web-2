@@ -3,7 +3,9 @@ import { Not } from "typeorm";
 import { AppDataSource } from "../data-source";
 import { User } from "../entities/User";
 import { PaginationService } from "../services/PaginationService";
-import { userSchema } from "../validators/schemas";
+import bcrypt from "bcryptjs";
+import { userCreateSchema, userSchema } from "../validators/schemas";
+import { sanitizeUser } from "../utils/sanitizeUser";
 import { validate } from "../validators/validate";
 
 const repository = AppDataSource.getRepository(User);
@@ -42,7 +44,7 @@ export class UserController {
 
   // POST /users
   static async store(req: Request, res: Response) {
-    const result = await validate(userSchema, req.body);
+    const result = await validate(userCreateSchema, req.body);
 
     if (!result.valid) {
       return res.status(400).json({ message: "Dados inválidos.", errors: result.errors });
@@ -53,10 +55,16 @@ export class UserController {
       return res.status(409).json({ message: "Já existe um usuário com esse e-mail." });
     }
 
-    const user = repository.create(result.data);
+    // Criptografa a senha antes de salvar no banco (Aula 16)
+    const { password, ...userData } = result.data;
+    const newUser: Partial<User> = {
+      ...userData,
+      password: await bcrypt.hash(password, 8),
+    };
+    const user = repository.create(newUser);
     await repository.save(user);
 
-    return res.status(201).json(user);
+    return res.status(201).json(sanitizeUser(user));
   }
 
   // PUT /users/:id
@@ -72,6 +80,7 @@ export class UserController {
       name: req.body.name ?? user.name,
       email: req.body.email ?? user.email,
       situationId: req.body.situationId ?? user.situationId,
+      password: req.body.password,
     });
 
     if (!result.valid) {
@@ -88,9 +97,12 @@ export class UserController {
     user.name = result.data.name;
     user.email = result.data.email;
     user.situationId = result.data.situationId;
+    if (result.data.password) {
+      user.password = await bcrypt.hash(result.data.password, 8);
+    }
     await repository.save(user);
 
-    return res.json(user);
+    return res.json(sanitizeUser(user));
   }
 
   // DELETE /users/:id

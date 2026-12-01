@@ -5,11 +5,19 @@ import { ProductCategoryController } from "../controllers/ProductCategoryControl
 import { ProductSituationController } from "../controllers/ProductSituationController";
 import { ProductController } from "../controllers/ProductController";
 import { TestConnectionController } from "../controllers/TestConnectionController";
+import { AuthController } from "../controllers/AuthController";
+import { authMiddleware } from "../middlewares/authMiddleware";
 
 const router = Router();
 
 // Rota de teste (Aula 13)
 router.get("/test-connection", TestConnectionController.index);
+
+// Rota pública de login (Aula 17)
+router.post("/login", AuthController.login);
+
+// A partir daqui todas as rotas exigem token (Aula 18)
+router.use(authMiddleware);
 
 // Situations
 router.get("/situations", SituationController.index);
